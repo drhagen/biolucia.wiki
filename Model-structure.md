@@ -90,7 +90,7 @@ PeriodicExperiment extends Experiment
 ## Simulation
 While a Biolucia system may have missing components, only a system that is internally consistent can be integrated. A model may anticipate a particular component to be supplied by an experiment, and the variant in an experiment may refer to components in the model. Just like `m` and `con` in Kronecker currently, a model and an experiment provide all the information necessary to give a value to every component of the system from 0 to infinity.
 
-We could provide an object that lazily integrates to any needed value from 0 to infinity, but I think such an object would not find much use. It would have to store the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker.
+We could provide an object that lazily integrates to any needed value from 0 to infinity. To efficiently regenerate previously queried timepoints, it would have to store the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker. This would useful for playing around at the command line.
 
 ```
 SimulateSystem(m: System, con: Experiment)
@@ -99,5 +99,7 @@ SimulateSystem(m: System, con: Experiment)
   .values(which: String, when: Array[Float64]) -> Array[Float64]
   .values(which: Array[String], when: Array[Float64]) -> Array[Array[Float64]]
 ```
+
+As a side note, this also eats all the computational cost of combining the model with the experimental variant and recompiling, a cost which will be nontrivial in Biolucia. Biolucia will at least need to save these systems in order to do things like fitting, which requires doing repeated simulations with similar systems. More likely, Biolucia will probably require some kind of application-wide memoization of compiled systems in order to be fast.
 
 > **What should happen if a system is not internally consistent?** (1) throw an error, (2) provide 0 for all undefined names, (3) provide NaN for all undefined names, (4) delete components with invalid references. (1), (3), and (4) are safe. It would be pretty easy to write a function that converted a model from (1) to either (2), (3), or (4), but I think that the behavior of (3) might be useful if someone was quickly testing a part of a large model and did not want to supply all the complimentary components. I lean toward (1).
