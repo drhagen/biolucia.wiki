@@ -71,6 +71,7 @@ AnalyticSegment
 ## Experiments
 The behavior of experiments is defined by its type and it variant.
 
+```
 Experiment
   .variant: System
 
@@ -84,6 +85,7 @@ SteadyStateExperiment
 PeriodicExperiment
   .period: Float64 # Can this be determined automatically?
   .variant: System
+```
 
 ## Simulation
 While a Biolucia system may have missing components, only a system that is internally consistent can be simulated. A model my anticipate a particular component to be supplied by an experiment, and the variant in an experiment may refer to components in the model. An internally consistent Biolucia system contains all the information necessary to give every component a definite value at time from 0 to infinity, just like `m` and `con` in Kronecker currently.
