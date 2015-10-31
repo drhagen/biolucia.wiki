@@ -87,7 +87,7 @@ PeriodicExperiment extends Experiment
   .variant: System
 ```
 
-## Simulation
+## Simulations
 While a Biolucia system may have missing components, only a system that is internally consistent can be integrated. A model may anticipate a particular component to be supplied by an experiment, and the variant in an experiment may refer to components in the model. Just like `m` and `con` in Kronecker currently, a model and an experiment provide all the information necessary to give a value to every component of the system from 0 to infinity.
 
 We could provide an object that lazily integrates to any needed value from 0 to infinity. To efficiently regenerate previously queried timepoints, it would have to store the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker. This would useful for playing around at the command line.
