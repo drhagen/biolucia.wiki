@@ -6,7 +6,7 @@ This is a design specification for a model structure designed to be more extensi
 ```
 System
   .parts: Array[Component]
-  .events: Array[Event]
+  .events: Array[EffectEvent]
 
 Component of Constant|Rule|State
   .name: String
@@ -75,14 +75,14 @@ The behavior of experiments is defined by its type and it variant.
 Experiment
   .variant: System
 
-InitialValueExperiment
+InitialValueExperiment extends Experiment
   .variant: System
 
-SteadyStateExperiment
+SteadyStateExperiment extends Experiment
   .starter: System
   .variant: System
 
-PeriodicExperiment
+PeriodicExperiment extends Experiment
   .period: Float64 # Can this be determined automatically?
   .variant: System
 ```
