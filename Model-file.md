@@ -45,3 +45,32 @@ This is what one has to write to model an experimental technique that slowly des
 # The += sets the additive flag, which prevents the ODE from overwriting the existing one
 C' += - 0.05 * C
 ```
+
+### Past references
+
+It is entirely reasonable to allow references to specific time points in the past like this:
+
+```
+x(10) += z(9)
+```
+
+because that is identical to this:
+
+```
+temp = 0
+temp(9) += z
+x(10) += temp
+```
+
+In the first case, we can throw an error if the order is messed up, while in the second case the user must be careful. Also, he must create the dummy species himself. It would be nice if Biolucia did it for him.
+
+### Delayed references
+
+It is also possible to allow references in continuous expressions to past states like this:
+
+```
+z = y(t-1.5) + x(t-1.2)
+x' = z(t-2.5)
+```
+
+Solving such systems requires a delay differential equation solver. It also requires that the system be defined before t=0. This added complexity is probably not worth adding to Biolucia.
