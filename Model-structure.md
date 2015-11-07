@@ -103,3 +103,17 @@ SimulateSystem(m: System, con: Experiment)
 As a side note, this also eats all the computational cost of combining the model with the experimental variant and recompiling, a cost which will be nontrivial in Biolucia. Biolucia will at least need to save these systems in order to do things like fitting, which requires doing repeated simulations with similar systems. More likely, Biolucia will probably require some kind of application-wide memoization of compiled systems in order to be fast.
 
 > **What should happen if a system is not internally consistent?** (1) throw an error, (2) provide 0 for all undefined names, (3) provide NaN for all undefined names, (4) delete components with invalid references. (1), (3), and (4) are safe. It would be pretty easy to write a function that converted a model from (1) to either (2), (3), or (4), but I think that the behavior of (3) might be useful if someone was quickly testing a part of a large model and did not want to supply all the complimentary components. I lean toward (1).
+
+## Observations
+The mathematically meaningful definition of observation schemes is that they take a simulation and define a probability distribution on a vector of measurements. Strictly speaking the measurements do not have be discrete, but the math is super hard if they are continuous, the computation super hard if they are continuous, continuous observations are not very useful in practice, and they can be emulated through discretization anyway.
+
+```
+Observation
+  .probability(simulation: SimulateSystem, measurements: Array[Float64]) -> Float64
+  .sample(simulation: SimulateSystem) -> Array[Float64]
+  .fisher_information_matrix(simulation: SimulateSensitivities) -> Matrix[Float64]
+```
+
+Observations can have covariance and technically any distribution so they cannot be built up solely from individual measurements. However, observation schemes can always be easily combined.
+
+Note that the Fisher information matrix can be automatically computed from the probability function if the probability is provided as an analytic expression. It may not be trivial to efficiently sample from an analytic expression.
