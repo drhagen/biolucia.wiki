@@ -3,6 +3,8 @@ This is a design specification for a model structure designed to be more extensi
 ## Models
 "Biolucia systems" refers to both models and the model variant held by an experimental condition. The main aspect of a Biolucia system is a vector of named components. Components are (1) constant (the only kind that can be fit), (2) rules (simple expressions of other components), (3) states (which have an initial condition and an ODE expression and a vector of doses (which has a time and an expression of other components)).
 
+A model is intended to capture the part of a biological system that is invariant to the experimental conditions. The line between model and conditions is admittedly a bit fuzzy.
+
 ```
 System
   .parts: Array[Component]
@@ -10,7 +12,6 @@ System
 
 Component of Constant|Rule|State
   .name: String
-  .additive: Boolean # When combined with another system, this adds rather than overwrites
 
 Constant
   .name: String
@@ -69,20 +70,20 @@ AnalyticSegment
 > **Why isn't there a "both" for an effect-driving events?** It interacts badly with triggers that don't cross, but just barely touch. I'm not sure if this is meaningful in a floating point situation anyway, except for doses resetting a value exactly to a particular value. It is trivial to emulate it by adding two events both up and down.
 
 ## Experiments
-The behavior of experiments is defined by its type and it variant.
+Experimental conditions conceptually capture the different situations under which the system of interest can be studied.
 
 ```
 Experiment
+  .variant: System # It is unclear if this is a universal requirement for experiments
+
+InitialValueExperiment satisfies Experiment
   .variant: System
 
-InitialValueExperiment extends Experiment
-  .variant: System
-
-SteadyStateExperiment extends Experiment
+SteadyStateExperiment satisfies Experiment
   .starter: System
   .variant: System
 
-PeriodicExperiment extends Experiment
+PeriodicExperiment satisfies Experiment
   .period: Float64 # Can this be determined automatically?
   .variant: System
 ```
