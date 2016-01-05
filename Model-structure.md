@@ -27,7 +27,7 @@ State
   .name: String
   .initial: Initial
   .doses: Array[Dose]
-  .ODE: PiecewiseAnalytic
+  .ode: ODE
 
 Initial
   .value: AnalyticExpression
