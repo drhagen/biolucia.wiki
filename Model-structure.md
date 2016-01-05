@@ -36,7 +36,6 @@ Initial
 Dose
   .time: Float64 # This could be an expression of Constants
   .value: AnalyticExpression
-  .additive: Boolean
 
 ODE
   .value: PiecewiseAnalytic
@@ -68,6 +67,8 @@ AnalyticSegment
 > **Aren't constants a subset of rules?** Yes, except that gradients and fitting can only be applied to constant components. I could let gradients be applied against any component and simply force them to be constant like the fitting algorithm applying its own variant. But if it could vary what value would be used? The value at x(0)? What about when SteadyStateExperiments are applied?
 
 > **Why isn't there a "both" for an effect-driving events?** It interacts badly with triggers that don't cross, but just barely touch. I'm not sure if this is meaningful in a floating point situation anyway, except for doses resetting a value exactly to a particular value. It is trivial to emulate it by adding two events both up and down.
+
+> **Is there a way to remove events or doses?** Not directly. The event or dose will have to depend on a state and that state will have to be zeroed-out in order to emulate removal by a variant.
 
 ## Experiments
 Experimental conditions conceptually capture the different situations under which the system of interest can be studied.
