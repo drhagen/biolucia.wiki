@@ -40,6 +40,23 @@ This is all one has to write to create a variant that changes the initial condit
 A* = 2
 ```
 
+This is how one would define doses. Note that the initial condition is different from value at time 0, which is needed by steady-state experiments:
+
+```
+A(0) += 1
+A(24) += 1
+A(48) += 1
+```
+
+Here is to define a dose scheme that can be fit to data (or turned off by another variant because doses cannot themselves be deleted):
+
+```
+dose = 1
+A(0) += dose
+A(24) += dose
+A(48) += dose
+```
+
 This is what one has to write to model an experimental technique that slowly destroys a little bit of `C` while measuring it:
 ```
 # The += sets the additive flag, which prevents the ODE from overwriting the existing one
