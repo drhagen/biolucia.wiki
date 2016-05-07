@@ -96,15 +96,18 @@ We could provide an object that lazily integrates to any needed value from 0 to 
 
 ```
 SimulateSystem(m: System, con: Experiment)
-  .values(which: String, when: Float64) -> Float64
-  .values(which: Array[String], when: Float64) -> Array[Float64]
-  .values(which: String, when: Array[Float64]) -> Array[Float64]
-  .values(which: Array[String], when: Array[Float64]) -> Array[Array[Float64]]
+  .system_values(when: Float64, which: String) -> Float64
+  .system_values(when: Float64, which: Array[String]) -> Array[Float64]
+  .system_values(when: Array[Float64], which: String) -> Array[Float64]
+  .system_values(when: Array[Float64], which: Array[String]) -> Array[Array[Float64]]
 ```
 
 As a side note, this also eats all the computational cost of combining the model with the experimental variant and recompiling, a cost which will be nontrivial in Biolucia. Biolucia will at least need to save these systems in order to do things like fitting, which requires doing repeated simulations with similar systems. More likely, Biolucia will probably require some kind of application-wide memoization of compiled systems in order to be fast.
 
 > **What should happen if a system is not internally consistent?** (1) throw an error, (2) provide 0 for all undefined names, (3) provide NaN for all undefined names, (4) delete components with invalid references. (1), (3), and (4) are safe. It would be pretty easy to write a function that converted a model from (1) to either (2), (3), or (4), but I think that the behavior of (3) might be useful if someone was quickly testing a part of a large model and did not want to supply all the complimentary components. I lean toward (1).
+
+> **Why is `when` before `which`?** There is a sensible default for `which` (everything), but not a sensible default for `when` because the integrations have not yet been performed. Also, numpy is in row major order so it is more sensible for each time point to be a row because the time points are how they are fetched. The first parameter should refer to the row index (time) and the second parameter should refer to the column index (observable). This will also fit nicer into a table that has the species names as column names. Because of the natural default, this is how the arguments to `observationAll`'s object in Kronecker work, though it flips the output matrix because Matlab is in column major order.
+
 
 ## Observations
 The mathematically meaningful definition of observation schemes is that they take a simulation and define a probability distribution on a vector of measurements. Strictly speaking the measurements do not have be discrete, but the math is super hard if they are continuous, the computation super hard if they are continuous, continuous observations are not very useful in practice, and they can be emulated through discretization anyway.
