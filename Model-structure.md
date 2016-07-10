@@ -11,20 +11,20 @@ System
   .events: Array[EffectEvent]
 
 Component of Constant|Rule|State
-  .name: String
+  .name: Symbol
 
 Constant
-  .name: String
+  .name: Symbol
   .value: Float64
   .additive: Boolean
 
 Rule
-  .name: String
+  .name: Symbol
   .value: PiecewiseAnalytic
   .additive: Boolean
 
 State
-  .name: String
+  .name: Symbol
   .initial: Initial
   .doses: Array[Dose]
   .ode: ODE
@@ -41,18 +41,18 @@ ODE
   .value: PiecewiseAnalytic
   .additive: Boolean
 
-EffectEvent
+Event
   .trigger: PiecewiseAnalytic
-  .direction: down|up
+  .direction: down|up  # This could be eliminated if we forced users to use -1 for one direction
   .include_jumps: Boolean
   .effects: Array[Effect]
 
 Effect
-  .target: String
+  .target: Symbol
   .value: PiecewiseAnalytic
 
 PiecewiseAnalytic
-  .parts: Array[AnalyticSegment]
+  .segments: Array[AnalyticSegment]
 
 AnalyticSegment
   .start: Float64 # Could be expression of Constants
@@ -75,16 +75,19 @@ Experimental conditions conceptually capture the different situations under whic
 
 ```
 Experiment
-  .variant: System # It is unclear if this is a universal requirement for experiments
+  ._simulate: System => Simulation
 
 InitialValueExperiment satisfies Experiment
+  ._simulate: System => Simulation
   .variant: System
 
 SteadyStateExperiment satisfies Experiment
+  ._simulate: System => Simulation
   .starter: System
   .variant: System
 
 PeriodicExperiment satisfies Experiment
+  ._simulate: System => Simulation
   .period: Float64 # Can this be determined automatically?
   .variant: System
 ```
@@ -92,10 +95,10 @@ PeriodicExperiment satisfies Experiment
 ## Simulations
 While a Biolucia system may have missing components, only a system that is internally consistent can be integrated. A model may anticipate a particular component to be supplied by an experiment, and the variant in an experiment may refer to components in the model. Just like `m` and `con` in Kronecker currently, a model and an experiment provide all the information necessary to give a value to every component of the system from 0 to infinity.
 
-We could provide an object that lazily integrates to any needed value from 0 to infinity. To efficiently regenerate previously queried timepoints, it would have to store the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker. This would useful for playing around at the command line.
+`Experiment._simulate` provides a `Simulation` object that lazily integrates to any needed value from 0 to infinity. To efficiently regenerate previously queried timepoints, it stores the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker. This would useful for playing around at the command line.
 
 ```
-SimulateSystem(m: System, con: Experiment)
+Simulation
   .system_values(when: Float64, which: String) -> Float64
   .system_values(when: Float64, which: Array[String]) -> Array[Float64]
   .system_values(when: Array[Float64], which: String) -> Array[Float64]
@@ -114,11 +117,11 @@ The mathematically meaningful definition of observation schemes is that they tak
 
 ```
 Observation
-  .probability(simulation: SimulateSystem, measurements: Array[Float64]) -> Float64
-  .sample(simulation: SimulateSystem) -> Array[Float64]
-  .fisher_information_matrix(simulation: SimulateSensitivities) -> Matrix[Float64]
+  .probability(simulation: Simulation, measurements: Array[Float64]) -> Float64
+  .sample(simulation: Simulation) -> Array[Float64]
+  .fisher_information_matrix(simulation: Simulation) -> Matrix[Float64]
 ```
 
 Observations can have covariance and technically any distribution so they cannot be built up solely from individual measurements. However, observation schemes can always be easily combined.
 
-Note that the Fisher information matrix can be automatically computed from the probability function if the probability is provided as an analytic expression. It may not be trivial to efficiently sample from an analytic expression. If the analytic expressions have the same form as those in models, then this require one variable for each observation point, which may get kind of tedious even if automatically generated. The analytic expressions could be expanded to allow array calculus, which would reduce the amount of expression manipulation that needed to be done. But if array variable were allowed in systems, it would complicate the simulation without much benefit. We probably need to allow array calculus in observation schemes, but not let it cross into simulations.
+Note that the Fisher information matrix can be automatically computed from the probability function if the probability is provided as an analytic expression. It may not be trivial to efficiently sample from an analytic expression. If the analytic expressions have the same form as those in models, then this requires one variable for each observation point, which may get kind of tedious even if automatically generated. The analytic expressions could be expanded to allow array calculus, which would reduce the amount of expression manipulation that needed to be done. But if array variable were allowed in systems, it would complicate the simulation without much benefit. We probably need to allow array calculus in observation schemes, but not let it cross into simulations.
