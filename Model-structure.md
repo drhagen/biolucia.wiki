@@ -6,9 +6,9 @@ This is a design specification for a model structure designed to be more extensi
 A model is intended to capture the part of a biological system that is invariant to the experimental conditions. The line between model and conditions is admittedly a bit fuzzy.
 
 ```
-System
+Model
   .parts: Array[Component]
-  .events: Array[EffectEvent]
+  .events: Array[Event]
 
 Component of Constant|Rule|State
   .name: Symbol
@@ -27,7 +27,7 @@ State
   .name: Symbol
   .initial: Initial
   .doses: Array[Dose]
-  .ode: ODE
+  .ode: Ode
 
 Initial
   .value: AnalyticExpression
@@ -37,7 +37,7 @@ Dose
   .time: Float64 # This could be an expression of Constants
   .value: AnalyticExpression
 
-ODE
+Ode
   .value: PiecewiseAnalytic
   .additive: Boolean
 
@@ -75,21 +75,21 @@ Experimental conditions conceptually capture the different situations under whic
 
 ```
 Experiment
-  ._simulate: System => Simulation
+  ._simulate: Model => Simulation
 
 InitialValueExperiment satisfies Experiment
-  ._simulate: System => Simulation
-  .variant: System
+  ._simulate: Model => Simulation
+  .variant: Model
 
 SteadyStateExperiment satisfies Experiment
-  ._simulate: System => Simulation
-  .starter: System
-  .variant: System
+  ._simulate: Model => Simulation
+  .starter: Model
+  .variant: Model
 
 PeriodicExperiment satisfies Experiment
-  ._simulate: System => Simulation
+  ._simulate: Model => Simulation
   .period: Float64 # Can this be determined automatically?
-  .variant: System
+  .variant: Model
 ```
 
 ## Simulations
@@ -103,6 +103,8 @@ Simulation
   .system_values(when: Float64, which: Array[String]) -> Array[Float64]
   .system_values(when: Array[Float64], which: String) -> Array[Float64]
   .system_values(when: Array[Float64], which: Array[String]) -> Array[Array[Float64]]
+  .system_values(when: Float64) -> Array[Float64]
+  .system_values(when: Array[Float64]) -> Array[Array[Float64]]
 ```
 
 As a side note, this also eats all the computational cost of combining the model with the experimental variant and recompiling, a cost which will be nontrivial in Biolucia. Biolucia will at least need to save these systems in order to do things like fitting, which requires doing repeated simulations with similar systems. More likely, Biolucia will probably require some kind of application-wide memoization of compiled systems in order to be fast.
@@ -122,6 +124,6 @@ Observation
   .fisher_information_matrix(simulation: Simulation) -> Matrix[Float64]
 ```
 
-Observations can have covariance and technically any distribution so they cannot be built up solely from individual measurements. However, observation schemes can always be easily combined.
+Observations can have covariance and technically any distribution so they cannot be built up solely from individual measurements. However, observation schemes can always be easily combined by multiplying the probabilities.
 
 Note that the Fisher information matrix can be automatically computed from the probability function if the probability is provided as an analytic expression. It may not be trivial to efficiently sample from an analytic expression. If the analytic expressions have the same form as those in models, then this requires one variable for each observation point, which may get kind of tedious even if automatically generated. The analytic expressions could be expanded to allow array calculus, which would reduce the amount of expression manipulation that needed to be done. But if array variable were allowed in systems, it would complicate the simulation without much benefit. We probably need to allow array calculus in observation schemes, but not let it cross into simulations.
