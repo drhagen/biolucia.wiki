@@ -121,9 +121,17 @@ The mathematically meaningful definition of observation schemes is that they tak
 Observation
   .probability(simulation: Simulation, measurements: Array[Float64]) -> Float64
   .sample(simulation: Simulation) -> Array[Float64]
-  .fisher_information_matrix(simulation: Simulation) -> Matrix[Float64]
 ```
 
 Observations can have covariance and technically any distribution so they cannot be built up solely from individual measurements. However, observation schemes can always be easily combined by multiplying the probabilities.
 
-Note that the Fisher information matrix can be automatically computed from the probability function if the probability is provided as an analytic expression. It may not be trivial to efficiently sample from an analytic expression. If the analytic expressions have the same form as those in models, then this requires one variable for each observation point, which may get kind of tedious even if automatically generated. The analytic expressions could be expanded to allow array calculus, which would reduce the amount of expression manipulation that needed to be done. But if array variable were allowed in systems, it would complicate the simulation without much benefit. We probably need to allow array calculus in observation schemes, but not let it cross into simulations.
+It is not clear how much of the internals can be computed automatically with analytic derivatives. It may not be trivial to efficiently sample from an analytic expression. If the analytic expressions have the same form as those in models, then this requires one variable for each observation point, which may get kind of tedious even if automatically generated. The analytic expressions could be expanded to allow array calculus, which would reduce the amount of expression manipulation that needed to be done. But if array variable were allowed in systems, it would complicate the simulation without much benefit. We probably need to allow array calculus in observation schemes, but not let it cross into simulations.
+
+### Fisher information
+In Kronecker, the Fisher information is a method of the observation scheme that has the sensitivities as its only argument. This was because the Fishing information was added before the probability and is not needed once we have that. The Fisher information matrix is an expectation with respect to parameters of the second order derivative with respect to parameters of log_probability:
+
+```
+F(k) = E(logp_dkdk(ybar(k), ybar_dk(k), ybar_dkdk(k)), k)
+```
+
+We typically assume that the Fisher information is approximately constant over the parameter space and compute only the point estimate. The `fisher_information` function should take a flag that chooses between a point estimate (the default) and a Monte Carlo computation of the full Fisher information. Either way, this may or may not require the second order derivatives, but that's the beauty of the simulation object—the observation will only query `system_curvature` if it needs it.
