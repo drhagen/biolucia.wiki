@@ -128,7 +128,7 @@ Observations can have covariance and technically any distribution so they cannot
 It is not clear how much of the internals can be computed automatically with analytic derivatives. It may not be trivial to efficiently sample from an analytic expression. If the analytic expressions have the same form as those in models, then this requires one variable for each observation point, which may get kind of tedious even if automatically generated. The analytic expressions could be expanded to allow array calculus, which would reduce the amount of expression manipulation that needed to be done. But if array variable were allowed in systems, it would complicate the simulation without much benefit. We probably need to allow array calculus in observation schemes, but not let it cross into simulations.
 
 ### Fisher information
-In Kronecker, the Fisher information is a method of the observation scheme that has the sensitivities as its only argument. This was because the Fishing information was added before the probability and is not needed once we have that. The Fisher information matrix is an expectation with respect to parameters of the second order derivative with respect to parameters of log_probability:
+In Kronecker, the Fisher information is a method of the observation scheme that has the sensitivities as its only argument. This was because the Fisher information was added before the probability and is not needed once we have that and its derivatives. The Fisher information matrix is an expectation with respect to parameters of the second order derivative with respect to parameters of log_probability:
 
 ```
 F(k) = E(logp_dkdk(ybar(k), ybar_dk(k), ybar_dkdk(k)), k)
