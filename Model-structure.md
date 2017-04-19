@@ -11,20 +11,20 @@ Model
   .events: Array[Event]
 
 Component of Constant|Rule|State
-  .name: Symbol
+  .name: String
 
 Constant
-  .name: Symbol
+  .name: String
   .value: Float64
   .additive: Boolean
 
 Rule
-  .name: Symbol
+  .name: String
   .value: PiecewiseAnalytic
   .additive: Boolean
 
 State
-  .name: Symbol
+  .name: String
   .initial: Initial
   .doses: Array[Dose]
   .ode: Ode
@@ -48,7 +48,7 @@ Event
   .effects: Array[Effect]
 
 Effect
-  .target: Symbol
+  .target: String
   .value: PiecewiseAnalytic
 
 PiecewiseAnalytic
@@ -64,9 +64,11 @@ AnalyticSegment
 
 > **Why is there a separate initial condition?** For normal simulation, an initial condition is identical to a dose given at time 0. However, when running to steady-state these are quite different. Kronecker handles this by having different types of experiments. I cannot think of a way out of this.
 
-> **Aren't constants a subset of rules?** Yes, except that gradients and fitting can only be applied to constant components. I could let gradients be applied against any component and simply force them to be constant like the fitting algorithm applying its own variant. But if it could vary what value would be used? The value at x(0)? What about when SteadyStateExperiments are applied?
+> **Aren't constants a subset of rules?** Yes, except that gradients and fitting can only be applied to constant components. I could let gradients be applied against any component and simply force them to be constant like the fitting algorithm applying its own variant. But if it could vary what value would be used? The value at x(0)? What about when `SteadyStateExperiment`s are applied?
 
 > **Why isn't there a "both" for an effect-driving events?** It interacts badly with triggers that don't cross, but just barely touch. I'm not sure if this is meaningful in a floating point situation anyway, except for doses resetting a value exactly to a particular value. It is trivial to emulate it by adding two events both up and down.
+
+> **Why don't events have names?** The reason that parts have names is so that they can be referred to by other parts so that math can be done on them. They also have names so that they can be referred to in the output of a simulation to get the values are particular times. It is not clear what value an event should have at any particular time. There are two possibilities: (1) number of events up to that time, or (2) time of last event with NaN at time 0. Any event could have a effect that records either of these (`last_event = t`, `n_events += 1`). It is not clear if events should automatically store either of these.
 
 > **Is there a way to remove events or doses?** Not directly. The event or dose will have to depend on a state and that state will have to be zeroed-out in order to emulate removal by a variant.
 
@@ -75,36 +77,37 @@ Experimental conditions conceptually capture the different situations under whic
 
 ```
 Experiment
-  ._simulate: Model => Simulation
+  .simulate: Model => Simulation
 
 InitialValueExperiment satisfies Experiment
-  ._simulate: Model => Simulation
+  .simulate: Model => Simulation
   .variant: Model
 
 SteadyStateExperiment satisfies Experiment
-  ._simulate: Model => Simulation
+  .simulate: Model => Simulation
   .starter: Model
   .variant: Model
 
 PeriodicExperiment satisfies Experiment
-  ._simulate: Model => Simulation
+  .simulate: Model => Simulation
   .period: Float64 # Can this be determined automatically?
   .variant: Model
 ```
 
+
 ## Simulations
 While a Biolucia system may have missing components, only a system that is internally consistent can be integrated. A model may anticipate a particular component to be supplied by an experiment, and the variant in an experiment may refer to components in the model. Just like `m` and `con` in Kronecker currently, a model and an experiment provide all the information necessary to give a value to every component of the system from 0 to infinity.
 
-`Experiment._simulate` provides a `Simulation` object that lazily integrates to any needed value from 0 to infinity. To efficiently regenerate previously queried timepoints, it stores the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker. This would useful for playing around at the command line.
+`Experiment.simulate` provides a `Simulation` object that lazily integrates to any needed value from 0 to infinity. To efficiently regenerate previously queried timepoints, it stores the entire solution much in the way that `SimulateSystem(m,con,tF)` does in Kronecker. This would useful for playing around at the command line.
 
 ```
 Simulation
-  .system_values(when: Float64, which: String) -> Float64
-  .system_values(when: Float64, which: Array[String]) -> Array[Float64]
-  .system_values(when: Array[Float64], which: String) -> Array[Float64]
-  .system_values(when: Array[Float64], which: Array[String]) -> Array[Array[Float64]]
-  .system_values(when: Float64) -> Array[Float64]
-  .system_values(when: Array[Float64]) -> Array[Array[Float64]]
+  .matrix_values(when: Float64, which: String) -> Float64
+  .matrix_values(when: Float64, which: Array[String]) -> Array[Float64]
+  .matrix_values(when: Array[Float64], which: String) -> Array[Float64]
+  .matrix_values(when: Array[Float64], which: Array[String]) -> Array[Array[Float64]]
+  .matrix_values(when: Float64) -> Array[Float64]
+  .matrix_values(when: Array[Float64]) -> Array[Array[Float64]]
 ```
 
 As a side note, this also eats all the computational cost of combining the model with the experimental variant and recompiling, a cost which will be nontrivial in Biolucia. Biolucia will at least need to save these systems in order to do things like fitting, which requires doing repeated simulations with similar systems. More likely, Biolucia will probably require some kind of application-wide memoization of compiled systems in order to be fast.
