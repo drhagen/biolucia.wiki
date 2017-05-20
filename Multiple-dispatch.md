@@ -7,7 +7,8 @@ def simulate(model: Model, experiments: Union[Experiment, List[Experiment]], **k
     if isinstance(experiments, Experiment):
         return simulate.dispatcher(model, experiments, **kwargs)
     else:
-        return [simulate.dispatcher(model, experiment, **kwargs) for experiment in experiments]
+        return [simulate.dispatcher(model, experiment, **kwargs) 
+                for experiment in experiments]
 
 simulate.dispatcher = Dispatcher('simulate')
 ```
