@@ -17,7 +17,7 @@ The body of the `simulate` function delegates to this dispatcher in order to per
 ```
 @simulate.dispatcher.register(Model, InitialValueExperiment)
 def simulate_analytic_initial(model: Model, experiment: InitialValueExperiment, *,
-                                         final_time: float = 0.0, parameters: List[str] = ()):
+                              final_time: float = 0.0, parameters: List[str] = ()):
     system = model.update(experiment.variant)
     return BioluciaSystemSimulation(system, final_time, parameters)
 ```
