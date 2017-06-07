@@ -13,7 +13,7 @@ def simulate(model: Model, experiments: Union[Experiment, List[Experiment]], **k
 simulate.dispatcher = Dispatcher('simulate')
 ```
 
-The body of the `simulate` function delegates to this dispatcher in order to perform the actual simulation. While the `simulate` function can take either a single experiment or a list of experiments, the individual methods only work with a single experiment. New methods should be registered for every possible pair of `Model` and `Experiment` subclasses.  The `register` decorator on `dispatcher` is one way to do this. Biolucia does this all the `Model` and `Experiment` types built in:
+The body of the `simulate` function delegates to this dispatcher in order to perform the actual simulation. While the `simulate` function can take either a single experiment or a list of experiments, the individual methods only work with a single experiment. New methods should be registered for every possible pair of `Model` and `Experiment` subclasses.  The `register` decorator on `dispatcher` is one way to do this. Biolucia does this for all the `Model` and `Experiment` types built in:
 
 ```
 @simulate.dispatcher.register(Model, InitialValueExperiment)
